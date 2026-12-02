@@ -64,29 +64,21 @@ jobs:
           "$sdkmanager" --install "platforms;android-36" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANDROID_NDK_VERSION"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
           rustup show active-toolchain
-      - name: Configure Maven Central mirror
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cat > ~/.gradle/init.d/maven-central.gradle <<'GROOVY'
-          def addCentralMirror = { repositories ->
-              repositories.maven {
-                  name = 'GoogleMavenCentralMirror'
-                  url = 'https://maven-central.storage-download.googleapis.com/maven2/'
-              }
-          }
-          gradle.beforeSettings { settings ->
-              addCentralMirror(settings.pluginManagement.repositories)
-              settings.pluginManagement.repositories.gradlePluginPortal()
-          }
-          gradle.beforeProject { project ->
-              addCentralMirror(project.buildscript.repositories)
-              addCentralMirror(project.repositories)
-          }
-          GROOVY
       - name: Build release APK
         run: |
           npm ci
-          npm run tauri -- android build --apk --target aarch64
+          build_log="$(mktemp)"
+          trap 'rm -f -- "$build_log"' EXIT
+          for attempt in 1 2 3; do
+            if npm run tauri -- android build --apk --target aarch64 2>&1 | tee "$build_log"; then
+              break
+            fi
+            if (( attempt == 3 )) || ! grep -Eq 'Received status code (429|502|503|504) from server' "$build_log"; then
+              exit 1
+            fi
+            echo "Dependency server returned a temporary HTTP error. Retrying."
+            sleep "$((attempt * 20))"
+          done
           git diff --exit-code -- package-lock.json src-tauri/Cargo.lock
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
