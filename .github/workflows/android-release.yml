@@ -1,0 +1,144 @@
+# @created 2026-12-02
+# @description 将版本标签构建为已签名的 Android ARM64 安装包并发布到 GitHub。
+# @author yunhungo
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ANDROID_BUILD_TOOLS: '36.1.0'
+  ANDROID_NDK_VERSION: '27.1.12297006'
+
+jobs:
+  build:
+    name: Build Android ARM64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Check release tag
+        run: |
+          node <<'JS'
+          const tag = process.env.GITHUB_REF_NAME;
+          const { version } = require('./package.json');
+          const tauri = require('./src-tauri/tauri.conf.json');
+          if (!/^v\d+\.\d+\.\d+$/.test(tag) || tag !== `v${version}` || version !== tauri.version) {
+            throw new Error('The tag must be vX.Y.Z and match package.json and tauri.conf.json.');
+          }
+          JS
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android and Rust tools
+        run: |
+          sdkmanager="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          "$sdkmanager" --install "platforms;android-36" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANDROID_NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+          rustup show active-toolchain
+      - name: Build release APK
+        run: |
+          npm ci
+          npm run tauri -- android build --apk --target aarch64
+          git diff --exit-code -- package-lock.json src-tauri/Cargo.lock
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-arm64-unsigned
+          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Sign APK and publish release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: android-arm64-unsigned
+          path: ${{ runner.temp }}/unsigned-apk
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify package and sign
+        env:
+          APK_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE }}
+          APK_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_PASSWORD }}
+        run: |
+          test -n "$APK_KEYSTORE_BASE64"
+          test -n "$APK_KEY_PASSWORD"
+          tools="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            sdkmanager="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+            "$sdkmanager" --install "build-tools;$ANDROID_BUILD_TOOLS"
+          fi
+
+          unsigned="$RUNNER_TEMP/unsigned-apk/app-universal-release-unsigned.apk"
+          badging="$("$tools/aapt2" dump badging "$unsigned")"
+          package="${badging%%$'\n'*}"
+          [[ "$package" == "package: name='com.yunhung.xaiintent' "* ]]
+          [[ "$package" == *" versionName='${GITHUB_REF_NAME#v}' "* ]]
+          [[ "$badging" == *"native-code: 'arm64-v8a'"* ]]
+          [[ "$badging" != *"uses-permission: name='android.permission.INTERNET'"* ]]
+
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          umask 077
+          printf '%s' "$APK_KEYSTORE_BASE64" | base64 --decode > "$work/release.p12"
+          unset APK_KEYSTORE_BASE64
+          mkdir -p "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          apk="x-ai-intent-${GITHUB_REF_NAME#v}-arm64.apk"
+          "$tools/zipalign" -f -P 16 4 "$unsigned" "$work/aligned.apk"
+          "$tools/apksigner" sign --ks "$work/release.p12" --ks-key-alias x-ai-intent \
+            --ks-pass env:APK_KEY_PASSWORD --key-pass env:APK_KEY_PASSWORD \
+            --v4-signing-enabled false --out "$apk" "$work/aligned.apk"
+          unset APK_KEY_PASSWORD
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/apksigner" verify --print-certs "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          tag="$GITHUB_REF_NAME"
+          apk="x-ai-intent-${tag#v}-arm64.apk"
+          if gh release view "$tag" --json isDraft,assets > "$RUNNER_TEMP/release.json"; then
+            if jq -e '.isDraft' "$RUNNER_TEMP/release.json" > /dev/null; then
+              gh release upload "$tag" "$apk" "$apk.sha256" --clobber
+              gh release edit "$tag" --draft=false
+            else
+              jq -e --arg apk "$apk" --arg checksum "$apk.sha256" \
+                '([.assets[].name] | (index($apk) != null) and (index($checksum) != null))' \
+                "$RUNNER_TEMP/release.json" > /dev/null
+            fi
+          else
+            gh release create "$tag" "$apk" "$apk.sha256" --verify-tag \
+              --title "传书 ${tag#v}" --notes 'Android ARM64 安装包。'
+          fi

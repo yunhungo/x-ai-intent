@@ -28,6 +28,12 @@ npm run tauri -- android build --apk --target aarch64
 
 配置 `JAVA_HOME`、`ANDROID_HOME` 和 `NDK_HOME` 后再运行 Android 构建。输出位于 `src-tauri/gen/android/app/build/outputs/apk/`。安装前需要签名。默认 ARM64 构建支持使用较新 Android System WebView 的 Android 10 及以上设备。
 
+## GitHub Release
+
+将版本号更新到 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 及对应锁文件后，推送对应的 `vX.Y.Z` 标签。GitHub Actions 会检查版本、构建 ARM64 APK，然后在独立任务中使用仓库密钥签名，将安装包和 SHA-256 校验文件上传到 [GitHub Releases](https://github.com/yunhungo/x-ai-intent/releases)。
+
+公开安装包使用传书的正式签名。已安装本地调试签名版本的设备需要卸载旧版后，才能改装公开版。
+
 ## 接入应用
 
 在 Android 的 `ChatTargets.kt` 登记目标 ID、显示信息及包名，在 Android 清单的 `queries` 声明包可见性。传书按已安装版本提供的图片入口使用 `ACTION_SEND` 或 `ACTION_SEND_MULTIPLE`，以 `FileProvider` 限时授权读取。Gemini 使用 Google Gemini 独立客户端的接收入口。WebView 只访问偏好和目标状态。
