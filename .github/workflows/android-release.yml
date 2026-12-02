@@ -7,6 +7,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 已推送的版本标签
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,10 +22,11 @@ defaults:
     shell: bash
 
 concurrency:
-  group: android-release-${{ github.ref }}
+  group: android-release-refs/tags/${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   ANDROID_BUILD_TOOLS: '36.1.0'
   ANDROID_NDK_VERSION: '27.1.12297006'
 
@@ -31,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -39,7 +47,7 @@ jobs:
       - name: Check release tag
         run: |
           node <<'JS'
-          const tag = process.env.GITHUB_REF_NAME;
+          const tag = process.env.RELEASE_TAG;
           const { version } = require('./package.json');
           const tauri = require('./src-tauri/tauri.conf.json');
           if (!/^v\d+\.\d+\.\d+$/.test(tag) || tag !== `v${version}` || version !== tauri.version) {
@@ -56,6 +64,25 @@ jobs:
           "$sdkmanager" --install "platforms;android-36" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANDROID_NDK_VERSION"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
           rustup show active-toolchain
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/maven-central.gradle <<'GROOVY'
+          def addCentralMirror = { repositories ->
+              repositories.maven {
+                  name = 'GoogleMavenCentralMirror'
+                  url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+              }
+          }
+          gradle.beforeSettings { settings ->
+              addCentralMirror(settings.pluginManagement.repositories)
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          gradle.beforeProject { project ->
+              addCentralMirror(project.buildscript.repositories)
+              addCentralMirror(project.repositories)
+          }
+          GROOVY
       - name: Build release APK
         run: |
           npm ci
@@ -101,7 +128,7 @@ jobs:
           badging="$("$tools/aapt2" dump badging "$unsigned")"
           package="${badging%%$'\n'*}"
           [[ "$package" == "package: name='com.yunhung.xaiintent' "* ]]
-          [[ "$package" == *" versionName='${GITHUB_REF_NAME#v}' "* ]]
+          [[ "$package" == *" versionName='${RELEASE_TAG#v}' "* ]]
           [[ "$badging" == *"native-code: 'arm64-v8a'"* ]]
           [[ "$badging" != *"uses-permission: name='android.permission.INTERNET'"* ]]
 
@@ -112,7 +139,7 @@ jobs:
           unset APK_KEYSTORE_BASE64
           mkdir -p "$RUNNER_TEMP/release"
           cd "$RUNNER_TEMP/release"
-          apk="x-ai-intent-${GITHUB_REF_NAME#v}-arm64.apk"
+          apk="x-ai-intent-${RELEASE_TAG#v}-arm64.apk"
           "$tools/zipalign" -f -P 16 4 "$unsigned" "$work/aligned.apk"
           "$tools/apksigner" sign --ks "$work/release.p12" --ks-key-alias x-ai-intent \
             --ks-pass env:APK_KEY_PASSWORD --key-pass env:APK_KEY_PASSWORD \
@@ -127,7 +154,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         working-directory: ${{ runner.temp }}/release
         run: |
-          tag="$GITHUB_REF_NAME"
+          tag="$RELEASE_TAG"
           apk="x-ai-intent-${tag#v}-arm64.apk"
           if gh release view "$tag" --json isDraft,assets > "$RUNNER_TEMP/release.json"; then
             if jq -e '.isDraft' "$RUNNER_TEMP/release.json" > /dev/null; then

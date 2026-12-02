@@ -32,6 +32,8 @@ npm run tauri -- android build --apk --target aarch64
 
 将版本号更新到 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 及对应锁文件后，推送对应的 `vX.Y.Z` 标签。GitHub Actions 会检查版本、构建 ARM64 APK，然后在独立任务中使用仓库密钥签名，将安装包和 SHA-256 校验文件上传到 [GitHub Releases](https://github.com/yunhungo/x-ai-intent/releases)。
 
+已有标签可在 Actions 的 Android Release 工作流中手动重跑。
+
 公开安装包使用传书的正式签名。已安装本地调试签名版本的设备需要卸载旧版后，才能改装公开版。
 
 ## 接入应用
