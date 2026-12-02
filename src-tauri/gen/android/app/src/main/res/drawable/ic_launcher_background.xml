@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+@created 2026-12-01
+@description 绘制飞鸽图标的深蓝底色。
+@author yunhungo
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="315" android:startColor="#253952" android:endColor="#101B2F" />
+</shape>

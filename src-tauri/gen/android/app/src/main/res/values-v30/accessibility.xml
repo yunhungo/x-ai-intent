@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+@created 2026-12-01
+@description 为支持原生无障碍截图的系统提供服务入口。
+@author yunhungo
+-->
+<resources>
+    <bool name="accessibility_capture_supported">true</bool>
+</resources>

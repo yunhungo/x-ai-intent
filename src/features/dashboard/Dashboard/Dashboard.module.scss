@@ -1,0 +1,81 @@
+// @created 2026-12-01
+// @description 用统一的图标、标题和控件列对齐首页各行。
+// @author yunhungo
+.row {
+  display: grid;
+  grid-template-columns: var(--icon-size) minmax(0, 1fr) repeat(2, var(--touch-size));
+  column-gap: var(--row-gap);
+  align-items: center;
+  min-block-size: 66px;
+  padding-block: 5px;
+}
+
+.notification {
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 12px;
+}
+
+.notificationIcon {
+  display: grid;
+  block-size: var(--icon-size);
+  place-items: center;
+  color: var(--accent);
+}
+
+.rowText {
+  grid-column: 2;
+  min-inline-size: 0;
+}
+
+.notificationName, .targetName {
+  font-weight: 630;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  margin-block-start: 2px;
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.active, .cta {
+  display: inline-flex;
+  grid-column: 3 / -1;
+  justify-self: end;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: var(--touch-size);
+  margin-inline-end: 6px;
+  padding-inline: 10px;
+  color: var(--accent);
+  font-size: var(--text-caption);
+  font-weight: 650;
+}
+
+.cta {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  &:enabled:hover { color: var(--accent-hover); border-color: currentColor; }
+  &:disabled { color: var(--muted); }
+}
+
+.targetList {
+  margin-block-start: 10px;
+  border-block: 1px solid var(--line);
+}
+
+.targetRow {
+  & + & { border-block-start: 1px solid var(--line); }
+  > [role='switch'] { grid-column: 4; }
+}
+
+.open {
+  display: grid;
+  grid-column: 3;
+  min-block-size: var(--touch-size);
+  place-items: center;
+  color: var(--muted);
+  border-radius: var(--radius-control);
+  &:enabled:hover { color: var(--text); }
+}

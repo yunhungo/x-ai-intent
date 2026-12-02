@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+@created 2026-12-01
+@description 仅为传书的可选无障碍服务声明截图能力。
+@author yunhungo
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canTakeScreenshot="true"
+    android:description="@string/accessibility_capture_description"
+    android:isAccessibilityTool="false" />

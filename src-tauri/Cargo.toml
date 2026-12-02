@@ -1,0 +1,18 @@
+# @created 2026-12-01
+# @description 定义 Tauri 应用和 Android 原生桥接的依赖。
+# @author yunhungo
+[package]
+name = "x-ai-intent"
+version = "0.1.7"
+edition = "2021"
+
+[lib]
+name = "x_ai_intent_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.5", features = [] }
+
+[dependencies]
+serde_json = "1"
+tauri = { version = "=2.12.6", features = [] }

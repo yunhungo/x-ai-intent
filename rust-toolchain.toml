@@ -1,0 +1,7 @@
+# @created 2026-12-01
+# @description 固定经过 Android 构建验证的 Rust 工具链。
+# @author yunhungo
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+targets = ["aarch64-linux-android"]

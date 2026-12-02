@@ -1,0 +1,20 @@
+// @created 2026-12-01
+// @description 统一应用图标与字标在列表中的尺寸和轮廓。
+// @author yunhungo
+.icon, .fallback {
+  display: grid;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  place-items: center;
+  border-radius: var(--radius-control);
+}
+
+.icon { object-fit: contain; }
+
+.fallback {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 680;
+}

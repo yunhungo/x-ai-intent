@@ -1,0 +1,34 @@
+// @created 2026-12-01
+// @description 集中定义浅色和中性深色主题的语义颜色。
+// @author yunhungo
+@mixin light {
+  --page: #f7f7f4;
+  --surface: #fff;
+  --field: #eeefeb;
+  --line: #dcded8;
+  --text: #1d211e;
+  --muted: #555b55;
+  --accent: #365345;
+  --accent-hover: #294537;
+  --on-accent: #fff;
+  --switch-off: #646c66;
+  --switch-knob: #fff;
+  --error: #a12840;
+  --shadow-toast: 0 4px 20px #191d1920;
+}
+
+@mixin dark {
+  --page: #191a19;
+  --surface: #242624;
+  --field: #2e302e;
+  --line: #3a3d39;
+  --text: #f0f1ed;
+  --muted: #b8bdb7;
+  --accent: #b6d0bb;
+  --accent-hover: #cae0ce;
+  --on-accent: #253a2d;
+  --switch-off: #969f97;
+  --switch-knob: #191a19;
+  --error: #ffabc0;
+  --shadow-toast: 0 4px 20px #0006;
+}

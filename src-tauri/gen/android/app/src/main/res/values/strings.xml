@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+@created 2026-12-01
+@description 定义桌面和系统通知使用的应用名称。
+@author yunhungo
+-->
+<resources>
+    <string name="app_name">传书</string>
+</resources>

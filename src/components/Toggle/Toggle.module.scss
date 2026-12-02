@@ -1,0 +1,36 @@
+// @created 2026-12-01
+// @description 提供足够的开关触控面积及清晰的开启状态。
+// @author yunhungo
+.button {
+  display: grid;
+  min-inline-size: var(--touch-size);
+  min-block-size: var(--touch-size);
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+}
+.track {
+  position: relative;
+  inline-size: 36px;
+  block-size: 21px;
+  border-radius: var(--radius-full);
+  background: var(--switch-off);
+  transition: background var(--duration-fast);
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-start: 3px;
+    inline-size: 15px;
+    border-radius: var(--radius-full);
+    background: var(--switch-knob);
+    transition: transform var(--duration-fast);
+  }
+}
+.button[aria-checked='true'] .track {
+  background: var(--accent);
+  &::after {
+    background: var(--on-accent);
+    transform: translateX(15px);
+  }
+}

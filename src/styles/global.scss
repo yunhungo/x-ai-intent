@@ -1,0 +1,52 @@
+// @created 2026-12-01
+// @description 定义全局主题令牌、基础样式与通用标题层级。
+// @author yunhungo
+@use './theme' as theme;
+
+:root {
+  @include theme.light;
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-synthesis: none;
+  line-height: 1.5;
+  --radius-control: 8px;
+  --radius-full: 999px;
+  --text-body: 15px;
+  --text-caption: 13px;
+  --text-toolbar: 17px;
+  --duration-fast: 150ms;
+  --page-inline: clamp(16px, 5.5vw, 30px);
+  --page-width: 540px;
+  --touch-size: 48px;
+  --icon-size: 40px;
+  --row-gap: 12px;
+  --section-gap: 30px;
+  --focus: 2px solid var(--accent);
+}
+:root[data-theme='dark'] { @include theme.dark; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]), :root[data-theme='system'] { @include theme.dark; color-scheme: dark; }
+}
+body {
+  min-block-size: 100dvh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-size: var(--text-body);
+}
+.screen {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+}
+.section-title {
+  font-size: var(--text-caption);
+  font-weight: 650;
+  color: var(--muted);
+}
+button { user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible { outline: var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}

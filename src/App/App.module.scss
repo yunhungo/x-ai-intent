@@ -1,0 +1,47 @@
+// @created 2026-12-01
+// @description 定义应用容器、顶部导航和短时错误提示。
+// @author yunhungo
+.shell {
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding: max(10px, env(safe-area-inset-top)) var(--page-inline) max(24px, env(safe-area-inset-bottom));
+}
+.header {
+  display: grid;
+  grid-template-columns: var(--icon-size) minmax(0, 1fr) var(--touch-size);
+  align-items: center;
+  gap: var(--row-gap);
+  min-block-size: 64px;
+  margin-block-end: 16px;
+  border-block-end: 1px solid var(--line);
+}
+.brand { font-size: var(--text-toolbar); font-weight: 680; }
+.headerButton {
+  display: grid;
+  inline-size: var(--touch-size);
+  justify-self: center;
+  min-block-size: var(--touch-size);
+  place-items: center;
+  color: var(--muted);
+  border-radius: var(--radius-control);
+  &:hover { color: var(--text); }
+}
+.toast {
+  position: fixed;
+  z-index: 1;
+  inset-inline: var(--page-inline);
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  max-inline-size: calc(var(--page-width) - 2 * var(--page-inline));
+  margin-inline: auto;
+  padding: 2px 5px 2px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--error);
+  box-shadow: var(--shadow-toast);
+  button { display: grid; flex: 0 0 var(--touch-size); min-block-size: var(--touch-size); place-items: center; }
+}

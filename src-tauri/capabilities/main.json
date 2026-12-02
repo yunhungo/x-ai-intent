@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "main",
+  "description": "本地 Android 设置界面",
+  "local": true,
+  "windows": ["main"],
+  "permissions": []
+}

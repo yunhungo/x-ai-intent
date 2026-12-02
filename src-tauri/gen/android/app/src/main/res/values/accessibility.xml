@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+@created 2026-12-01
+@description 定义无障碍截图服务的名称、用途和旧版系统支持状态。
+@author yunhungo
+-->
+<resources>
+    <bool name="accessibility_capture_supported">false</bool>
+    <string name="accessibility_capture_label">传书截图</string>
+    <string name="accessibility_capture_description">仅在你点击传书通知栏图标时截取一张屏幕图片，并交给你选择的聊天应用。</string>
+</resources>

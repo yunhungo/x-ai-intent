@@ -1,0 +1,57 @@
+// @created 2026-12-01
+// @description 对齐设置页的标题、开关、单选和导航控件。
+// @author yunhungo
+.group {
+  margin-block-start: 10px;
+  border-block: 1px solid var(--line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch-size);
+  align-items: center;
+  column-gap: var(--row-gap);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding-block: 4px;
+  text-align: start;
+  & + & { border-block-start: 1px solid var(--line); }
+}
+
+.rowText { min-inline-size: 0; }
+.label { display: block; font-weight: 630; }
+
+.detail, .privacy { color: var(--muted); font-size: var(--text-caption); }
+.detail { display: block; margin-block-start: 2px; }
+
+.trailing {
+  display: grid;
+  block-size: var(--touch-size);
+  place-items: center;
+  color: var(--muted);
+}
+
+.settingsLink:enabled:hover, .theme:hover { color: var(--accent); }
+.fieldset { min-inline-size: 0; }
+
+.theme {
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    justify-self: center;
+    inline-size: 18px;
+    block-size: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    &:focus-visible { outline: none; }
+  }
+
+  &:has(:focus-visible) { outline: var(--focus); outline-offset: -2px; }
+}
+
+.privacy {
+  margin-block-start: 8px;
+  max-inline-size: 42ch;
+  line-height: 1.7;
+}
