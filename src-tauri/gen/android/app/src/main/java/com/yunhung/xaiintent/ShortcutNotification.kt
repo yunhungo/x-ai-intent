@@ -84,6 +84,8 @@ internal object ShortcutNotification {
             setShowBadge(false)
         })
         val views = RemoteViews(context.packageName, R.layout.notification_shortcuts)
+        // System UI can reapply these actions to an existing row.
+        views.removeAllViews(R.id.shortcut_row)
         ChatTargets.all.forEachIndexed { index, target ->
             if (target.id in enabled) views.addView(R.id.shortcut_row, renderTarget(context, target, index))
         }
